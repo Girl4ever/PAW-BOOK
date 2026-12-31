@@ -2,117 +2,458 @@
 <html lang="zh">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>毛孩子户口本</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>🐾 毛孩子户口本</title>
 <style>
-:root{--bg:#fbf7f2;--card:#fff;--ink:#4a3f35;--muted:#8a7f74;--accent:#f6b6c1;--mint:#bfe3d0;--line:#eee6dc}
-*{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:40px}
-header{padding:18px 16px 8px;font-size:22px;font-weight:700}
-nav{display:flex;gap:8px;padding:0 16px 12px;position:sticky;top:0;background:var(--bg);z-index:2}
-nav button{flex:1;border:0;border-radius:999px;padding:10px;background:#fff;color:var(--muted);font-size:14px}
+:root{
+  --bg:#fdf8f3; --card:#fff; --ink:#4a3f35; --muted:#9a8e82;
+  --accent:#f4b8c5; --accent-soft:#fde8ee;
+  --mint:#c8e6d5; --mint-ink:#3d6b56;
+  --blue:#cfe4f7; --blue-ink:#3a5f7a;
+  --line:#f0e8df; --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+  background:var(--bg);color:var(--ink);padding-bottom:72px;font-size:14px;
+}
+header{
+  padding:20px 18px 6px;font-size:22px;font-weight:800;letter-spacing:-.3px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.admin-btn{
+  border:0;background:#fff;border-radius:50%;width:38px;height:38px;
+  font-size:16px;cursor:pointer;box-shadow:0 3px 14px rgba(74,63,53,.05);
+  transition:.18s;
+}
+.admin-btn:active{transform:scale(.92)}
+.sub{color:var(--muted);font-size:12px;padding:0 18px 10px}
+nav{
+  position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;
+  padding:8px 14px;background:rgba(253,248,243,.96);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);z-index:10;
+}
+nav button{
+  flex:1;border:0;border-radius:999px;padding:11px 4px;background:#fff;
+  color:var(--muted);font-size:12px;font-weight:600;transition:.18s;
+}
 nav button.active{background:var(--accent);color:#fff}
 main{padding:0 16px}
-section{display:none} section.active{display:block}
-.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 4px 16px rgba(0,0,0,.04)}
-h3{margin:0 0 8px;font-size:16px}
-input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;margin:6px 0;font-size:14px;background:#fff;color:var(--ink)}
-button.primary{width:100%;border:0;border-radius:999px;padding:12px;background:var(--accent);color:#fff;font-weight:600;margin-top:6px}
-.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:var(--mint);color:#315b48;margin-right:4px}
+section{display:none;animation:fade .2s ease}
+section.active{display:block}
+@keyframes fade{from{opacity:.4}to{opacity:1}}
+.card{
+  background:var(--card);border-radius:var(--radius);padding:16px;
+  margin-bottom:12px;box-shadow:0 3px 14px rgba(74,63,53,.05);
+}
+h3{margin:0 0 12px;font-size:15px;font-weight:700}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{
+  width:100%;border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;
+  font-size:14px;background:#fffdfb;color:var(--ink);font-family:inherit;
+  outline:none;transition:.18s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.btn{
+  width:100%;border:0;border-radius:999px;padding:13px;font-size:15px;
+  font-weight:700;margin-top:14px;cursor:pointer;transition:.18s;
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:active{transform:scale(.97)}
+.btn-ghost{background:var(--accent-soft);color:var(--ink)}
+.tag{
+  display:inline-block;padding:3px 10px;border-radius:999px;
+  font-size:11px;font-weight:600;margin-right:5px;
+}
+.tag-active{background:var(--mint);color:var(--mint-ink)}
+.tag-sterilized{background:var(--blue);color:var(--blue-ink)}
+.tag-gone{background:#eee9e3;color:var(--muted)}
+.tag-adopted{background:var(--accent-soft);color:#a05a6b}
 .muted{color:var(--muted);font-size:12px}
-.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
-.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
-.row{display:flex;gap:8px}.row>*{flex:1}
-.bar{height:8px;background:#f1e8de;border-radius:999px;overflow:hidden;margin:4px 0 10px}
-.bar>i{display:block;height:100%;background:var(--accent)}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.photo-wrap{position:relative}
+.photo-wrap img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+.photo-del{
+  position:absolute;top:3px;right:3px;width:20px;height:20px;border:0;
+  border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:12px;
+  line-height:20px;text-align:center;padding:0;cursor:pointer;
+}
+.del-btn{
+  border:0;background:#f7efe8;color:#b08b7a;border-radius:50%;
+  width:30px;height:30px;font-size:14px;cursor:pointer;flex-shrink:0;
+}
+.empty{text-align:center;padding:28px 16px;color:var(--muted);font-size:13px}
+.bar-wrap{margin:10px 0}
+.bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+.bar-bg{height:9px;background:#f3ebe3;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:var(--accent);border-radius:999px;transition:width .4s}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat-box{
+  background:var(--card);border-radius:14px;padding:14px 8px;text-align:center;
+  box-shadow:0 3px 14px rgba(74,63,53,.05);
+}
+.stat-num{font-size:20px;font-weight:800}
+.stat-label{font-size:11px;color:var(--muted);margin-top:2px}
+.filter-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.filter-chip{
+  border:1.5px solid var(--line);background:#fff;border-radius:999px;
+  padding:7px 14px;font-size:12px;color:var(--muted);cursor:pointer;
+}
+.filter-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#reportArea{padding:4px}
+.report-cover{
+  background:linear-gradient(135deg,#fde8ee,#fdf8f3);border-radius:20px;
+  padding:24px 18px;text-align:center;margin-bottom:14px;
+}
+.report-cover h2{margin:0;font-size:20px}
+.report-cover p{margin:6px 0 0;color:var(--muted);font-size:13px}
+
+/* 弹窗 */
+.modal-mask{
+  position:fixed;inset:0;background:rgba(74,63,53,.35);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;z-index:100;padding:20px;
+}
+.modal-mask.show{display:flex}
+.modal-box{
+  background:#fff;border-radius:20px;padding:20px;width:100%;max-width:340px;
+  box-shadow:0 12px 40px rgba(74,63,53,.2);
+}
+.modal-box h3{margin:0 0 14px;font-size:16px}
+.modal-actions{display:flex;gap:8px;margin-top:16px}
+.modal-actions button{flex:1;margin-top:0}
 </style>
 </head>
 <body>
-<header>🐾 毛孩子户口本</header>
+
+<header>
+  <span>🐾 毛孩子户口本</span>
+  <button id="adminBtn" class="admin-btn">🔒</button>
+</header>
+<div class="sub">小区流浪毛孩子的共同档案</div>
+
 <nav>
   <button data-tab="cats" class="active">档案</button>
-  <button data-tab="donations">捐款</button>
-  <button data-tab="stats">统计</button>
+  <button data-tab="donations">账本</button>
+  <button data-tab="stats">看板</button>
+  <button data-tab="report">年报</button>
 </nav>
+
 <main>
+
 <section id="cats" class="active">
   <div class="card">
-    <h3>新增档案</h3>
+    <h3>➕ 新增毛孩子</h3>
     <form id="catForm">
-      <input id="catName" placeholder="名字" required>
-      <select id="catStatus">
-        <option>活跃</option><option>已绝育</option><option>已消失</option><option>已领养</option>
-      </select>
+      <label>名字 *</label>
+      <input id="catName" placeholder="比如：橘座" required>
+
       <div class="row">
-        <input type="date" id="catAppeared">
-        <input type="date" id="catSterilized">
+        <div><label>品种</label><input id="catBreed" placeholder="中华田园 / 英短…"></div>
+        <div><label>花色</label><input id="catColor" placeholder="全橘 / 奶牛 / 三花…"></div>
       </div>
+
+      <div class="row">
+        <div>
+          <label>性别</label>
+          <select id="catGender"><option value="">未知</option><option>公</option><option>母</option></select>
+        </div>
+        <div>
+          <label>状态</label>
+          <select id="catStatus">
+            <option>活跃</option><option>已绝育</option><option>已消失</option><option>已领养</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div><label>出现时间</label><input type="date" id="catAppeared"></div>
+        <div><label>绝育时间</label><input type="date" id="catSterilized"></div>
+      </div>
+
+      <label>消失时间（如适用）</label>
       <input type="date" id="catDisappeared">
-      <input id="catArea" placeholder="常出没区域">
-      <textarea id="catStory" placeholder="小故事 / 小事件"></textarea>
+
+      <label>常出没区域</label>
+      <input id="catArea" placeholder="比如：3 号楼车棚">
+
+      <label>小故事 / 小事件</label>
+      <textarea id="catStory" placeholder="它第一次出现的样子、和谁最亲、有什么习惯…"></textarea>
+
+      <label>上传照片</label>
       <input type="file" id="catPhoto" accept="image/*">
-      <button class="primary">保存档案</button>
+
+      <button class="btn btn-primary" type="submit">保存档案</button>
     </form>
   </div>
+
+  <div class="filter-row">
+    <span class="muted" style="align-self:center;margin-right:4px">筛选：</span>
+    <span class="filter-chip on" data-cat-filter="全部">全部</span>
+    <span class="filter-chip" data-cat-filter="活跃">活跃</span>
+    <span class="filter-chip" data-cat-filter="已绝育">已绝育</span>
+    <span class="filter-chip" data-cat-filter="已消失">已消失</span>
+    <span class="filter-chip" data-cat-filter="已领养">已领养</span>
+  </div>
+
   <div id="catList"></div>
 </section>
 
 <section id="donations">
   <div class="card">
-    <h3>记一笔捐款</h3>
+    <h3>💰 记一笔</h3>
     <form id="donationForm">
-      <input type="date" id="donDate" required>
-      <input id="donNick" placeholder="网名" required>
-      <input type="number" id="donAmount" placeholder="金额" step="0.01" required>
-      <input id="donNote" placeholder="备注（可选）">
-      <button class="primary">记一笔</button>
+      <div class="row">
+        <div><label>日期 *</label><input type="date" id="donDate" required></div>
+        <div>
+          <label>类型 *</label>
+          <select id="donType">
+            <option value="income">捐款收入</option>
+            <option value="expense">开销支出</option>
+          </select>
+        </div>
+      </div>
+
+      <label>网名 / 用途 *</label>
+      <input id="donNick" placeholder="捐款填网名，开销填用途" required>
+
+      <label>金额（元）*</label>
+      <input type="number" id="donAmount" step="0.01" min="0.01" placeholder="0.00" required>
+
+      <label>备注</label>
+      <input id="donNote" placeholder="比如：买猫粮 / 绝育手术">
+
+      <button class="btn btn-primary" type="submit">记一笔</button>
     </form>
   </div>
+
+  <div class="stat-grid">
+    <div class="stat-box"><div class="stat-num" id="totalIncome">0</div><div class="stat-label">总收入</div></div>
+    <div class="stat-box"><div class="stat-num" id="totalExpense">0</div><div class="stat-label">总开销</div></div>
+    <div class="stat-box"><div class="stat-num" id="balance">0</div><div class="stat-label">结余</div></div>
+  </div>
+
   <div id="donList"></div>
 </section>
 
 <section id="stats">
-  <div id="statsBox"></div>
+  <div class="stat-grid">
+    <div class="stat-box"><div class="stat-num" id="statCats">0</div><div class="stat-label">档案数</div></div>
+    <div class="stat-box"><div class="stat-num" id="statIncome">0</div><div class="stat-label">总收入</div></div>
+    <div class="stat-box"><div class="stat-num" id="statExpense">0</div><div class="stat-label">总开销</div></div>
+  </div>
+
+  <div class="card"><h3>状态分布</h3><div id="statusBars"></div></div>
+  <div class="card"><h3>月度收支</h3><canvas id="monthlyChart" style="width:100%;height:200px"></canvas></div>
+  <div class="card"><h3>捐款排行</h3><div id="rankBars"></div></div>
 </section>
+
+<section id="report">
+  <div class="card" style="padding:12px">
+    <h3 style="margin-bottom:8px">📄 年终总结</h3>
+    <label>选择年份</label>
+    <input type="number" id="reportYear" placeholder="如 2026">
+    <button class="btn btn-primary" id="genReportBtn" type="button">生成年报图片</button>
+    <p class="muted" style="margin:10px 0 0">生成后长按图片保存，直接发到小区群。</p>
+  </div>
+  <div id="reportArea"></div>
+</section>
+
 </main>
 
+<!-- 弹窗 -->
+<div id="modal" class="modal-mask">
+  <div class="modal-box">
+    <h3 id="modalTitle">标题</h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button id="modalCancel" class="btn btn-ghost">取消</button>
+      <button id="modalOk" class="btn btn-primary">确定</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@antv/f2@5.0.0/dist/f2.min.js"></script>
 <script>
 const SB_URL = 'YOUR_SUPABASE_URL';
 const SB_KEY = 'YOUR_SUPABASE_ANON_KEY';
 const sb = supabase.createClient(SB_URL, SB_KEY);
+
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
+let allCats = [], allDonations = [], allPhotos = [];
+let catFilter = '全部';
+let adminPassword = null;
+let isAdmin = sessionStorage.getItem('isAdmin') === '1';
+
+/* ========== 管理员状态 ========== */
+function updateAdminBtn() {
+  $('#adminBtn').textContent = isAdmin ? '🔓' : '🔒';
+}
+function setAdmin(v) {
+  isAdmin = v;
+  sessionStorage.setItem('isAdmin', v ? '1' : '0');
+  updateAdminBtn();
+  renderCats();
+  renderDonations();
+}
+
+async function loadSettings() {
+  const { data } = await sb.from('settings').select('*').eq('id', 1).single();
+  if (data) {
+    adminPassword = data.admin_password;
+  } else {
+    await sb.from('settings').insert({ id: 1, admin_password: '123456' });
+    adminPassword = '123456';
+  }
+}
+
+/* ========== 弹窗工具 ========== */
+function openModal(title, bodyHTML, onOk) {
+  $('#modalTitle').textContent = title;
+  $('#modalBody').innerHTML = bodyHTML;
+  $('#modal').classList.add('show');
+  $('#modalOk').onclick = async () => {
+    const r = await onOk();
+    if (r !== false) closeModal();
+  };
+  $('#modalCancel').onclick = closeModal;
+}
+function closeModal() { $('#modal').classList.remove('show'); }
+
+/* ========== 管理员按钮 ========== */
+$('#adminBtn').onclick = () => {
+  if (isAdmin) {
+    openModal('管理员模式', `
+      <p class="muted" style="margin:0 0 12px">你已解锁删除权限</p>
+      <button class="btn btn-ghost" id="changePwdBtn" style="width:100%;margin-top:0">更改密码</button>
+      <button class="btn btn-ghost" id="logoutBtn" style="width:100%;margin-top:10px;background:#fde8ee;color:#c0616f">退出管理员</button>
+    `, () => false);
+    setTimeout(() => {
+      $('#changePwdBtn').onclick = changePasswordModal;
+      $('#logoutBtn').onclick = () => { setAdmin(false); closeModal(); };
+    }, 0);
+  } else {
+    openModal('管理员验证', `
+      <label>请输入管理员密码</label>
+      <input type="password" id="pwdInput" placeholder="密码">
+    `, async () => {
+      const pwd = $('#pwdInput').value;
+      if (pwd === adminPassword) {
+        setAdmin(true);
+        alert('已进入管理员模式，删除按钮已显示');
+      } else {
+        alert('密码错误');
+        return false;
+      }
+    });
+    setTimeout(() => { const el = $('#pwdInput'); if (el) el.focus(); }, 100);
+  }
+};
+
+function changePasswordModal() {
+  openModal('更改密码', `
+    <label>当前密码</label>
+    <input type="password" id="oldPwd" placeholder="当前密码">
+    <label>新密码</label>
+    <input type="password" id="newPwd" placeholder="至少 4 位">
+    <label>确认新密码</label>
+    <input type="password" id="newPwd2" placeholder="再输一次">
+  `, async () => {
+    const oldPwd = $('#oldPwd').value;
+    const newPwd = $('#newPwd').value;
+    const newPwd2 = $('#newPwd2').value;
+    if (oldPwd !== adminPassword) { alert('当前密码错误'); return false; }
+    if (!newPwd || newPwd.length < 4) { alert('新密码至少 4 位'); return false; }
+    if (newPwd !== newPwd2) { alert('两次新密码不一致'); return false; }
+    const { error } = await sb.from('settings').update({ admin_password: newPwd }).eq('id', 1);
+    if (error) { alert('保存失败：' + error.message); return false; }
+    adminPassword = newPwd;
+    alert('密码已更新');
+  });
+}
+
+/* ========== Tab 切换 ========== */
 function showTab(id) {
-  $$('section').forEach(s => s.classList.toggle('active', s.id === id));
+  $$('main section').forEach(s => s.classList.toggle('active', s.id === id));
   $$('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
-  if (id === 'cats') loadCats();
-  if (id === 'donations') loadDonations();
-  if (id === 'stats') loadStats();
+  if (id === 'cats') renderCats();
+  if (id === 'donations') renderDonations();
+  if (id === 'stats') renderStats();
 }
 $$('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
-async function loadCats() {
-  const { data: cats, error } = await sb.from('cats').select('*').order('created_at', { ascending: false });
-  if (error) return alert(error.message);
-  const { data: photos } = await sb.from('photos').select('*').order('created_at', { ascending: false });
-  $('#catList').innerHTML = cats.length ? cats.map(c => {
-    const ps = (photos || []).filter(p => p.cat_id === c.id);
-    return `<div class="card">
-      <div><strong>${c.name}</strong> <span class="tag">${c.status || '活跃'}</span></div>
-      <div class="muted">出现 ${c.appeared_at || '-'} · 绝育 ${c.sterilized_at || '-'} · 消失 ${c.disappeared_at || '-'}</div>
-      <div class="muted">${c.area || ''}</div>
-      <p>${c.story || ''}</p>
-      <div class="photos">${ps.map(p => `<img src="${p.url}" alt="">`).join('')}</div>
-    </div>`;
-  }).join('') : '<div class="card muted">还没有档案，先添加一只吧。</div>';
+/* ========== 数据加载 ========== */
+async function loadAll() {
+  const [c, p, d] = await Promise.all([
+    sb.from('cats').select('*').order('created_at', { ascending: false }),
+    sb.from('photos').select('*').order('created_at', { ascending: false }),
+    sb.from('donations').select('*').order('date', { ascending: false })
+  ]);
+  allCats = c.data || [];
+  allPhotos = p.data || [];
+  allDonations = d.data || [];
+  renderCats();
+  renderDonations();
 }
+
+/* ========== 档案 ========== */
+function statusTag(s) {
+  const map = { '活跃':'tag-active','已绝育':'tag-sterilized','已消失':'tag-gone','已领养':'tag-adopted' };
+  return `<span class="tag ${map[s]||'tag-active'}">${s||'活跃'}</span>`;
+}
+
+function renderCats() {
+  const list = catFilter === '全部' ? allCats : allCats.filter(c => c.status === catFilter);
+  $('#catList').innerHTML = list.length ? list.map(c => {
+    const ps = allPhotos.filter(p => p.cat_id === c.id);
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <strong>${esc(c.name)}</strong> ${statusTag(c.status)}
+          </div>
+          <div class="muted" style="margin-top:6px">
+            ${c.breed ? esc(c.breed)+' · ' : ''}${c.color ? esc(c.color)+' · ' : ''}${c.gender || '性别未知'}
+          </div>
+          <div class="muted" style="margin-top:4px">
+            出现 ${c.appeared_at || '—'} ｜ 绝育 ${c.sterilized_at || '—'} ｜ 消失 ${c.disappeared_at || '—'}
+          </div>
+          ${c.area ? `<div class="muted" style="margin-top:4px">📍 ${esc(c.area)}</div>` : ''}
+          ${c.story ? `<p style="margin:8px 0 0;line-height:1.6">${esc(c.story)}</p>` : ''}
+        </div>
+        ${isAdmin ? `<button class="del-btn" onclick="deleteCat('${c.id}')">🗑</button>` : ''}
+      </div>
+      <div class="photos">${ps.map(p => `
+        <div class="photo-wrap">
+          <img src="${p.url}" loading="lazy">
+          ${isAdmin ? `<button class="photo-del" onclick="deletePhoto('${p.id}','${p.path||''}')">×</button>` : ''}
+        </div>`).join('')}</div>
+    </div>`;
+  }).join('') : '<div class="empty">还没有符合条件的档案。</div>';
+}
+
+$$('[data-cat-filter]').forEach(ch => ch.onclick = () => {
+  $$('[data-cat-filter]').forEach(x => x.classList.remove('on'));
+  ch.classList.add('on');
+  catFilter = ch.dataset.catFilter;
+  renderCats();
+});
 
 $('#catForm').onsubmit = async (e) => {
   e.preventDefault();
+  const name = $('#catName').value.trim();
+  if (!name) return alert('请填写名字');
+
   const payload = {
-    name: $('#catName').value.trim(),
+    name,
+    breed: $('#catBreed').value.trim(),
+    color: $('#catColor').value.trim(),
+    gender: $('#catGender').value,
     status: $('#catStatus').value,
     appeared_at: $('#catAppeared').value || null,
     sterilized_at: $('#catSterilized').value || null,
@@ -120,70 +461,221 @@ $('#catForm').onsubmit = async (e) => {
     area: $('#catArea').value.trim(),
     story: $('#catStory').value.trim()
   };
-  if (!payload.name) return alert('请填写名字');
+
   const { data: cat, error } = await sb.from('cats').insert(payload).select().single();
   if (error) return alert(error.message);
+
   const file = $('#catPhoto').files[0];
   if (file) {
-    const path = `${cat.id}/${Date.now()}-${file.name}`;
-    const { error: upErr } = await sb.storage.from('photos').upload(path, file);
+    const path = `${cat.id}/${Date.now()}.jpg`;
+    const { error: upErr } = await sb.storage.from('photos').upload(path, file, { upsert: true });
     if (upErr) alert('照片上传失败：' + upErr.message);
     else {
       const { data: pub } = sb.storage.from('photos').getPublicUrl(path);
-      await sb.from('photos').insert({ cat_id: cat.id, url: pub.publicUrl, uploader: '邻居', caption: '' });
+      await sb.from('photos').insert({ cat_id: cat.id, url: pub.publicUrl, path });
     }
   }
+
   e.target.reset();
-  loadCats();
+  await loadAll();
   alert('已保存');
 };
 
-async function loadDonations() {
-  const { data, error } = await sb.from('donations').select('*').order('date', { ascending: false });
-  if (error) return alert(error.message);
-  $('#donList').innerHTML = data.length ? data.map(d => `<div class="card">
-    <div><strong>${d.nickname}</strong> <span class="tag">¥${Number(d.amount).toFixed(2)}</span></div>
-    <div class="muted">${d.date} ${d.note || ''}</div>
-  </div>`).join('') : '<div class="card muted">还没有捐款记录。</div>';
+async function deleteCat(id) {
+  if (!isAdmin) return alert('请先以管理员身份登录');
+  if (!confirm('确定删除这只毛孩子的档案和所有照片吗？')) return;
+  const ps = allPhotos.filter(p => p.cat_id === id);
+  const paths = ps.map(p => p.path).filter(Boolean);
+  if (paths.length) await sb.storage.from('photos').remove(paths);
+  await sb.from('photos').delete().eq('cat_id', id);
+  await sb.from('cats').delete().eq('id', id);
+  await loadAll();
+}
+
+async function deletePhoto(pid, path) {
+  if (!isAdmin) return alert('请先以管理员身份登录');
+  if (!confirm('删除这张照片？')) return;
+  if (path) await sb.storage.from('photos').remove([path]);
+  await sb.from('photos').delete().eq('id', pid);
+  await loadAll();
+}
+
+/* ========== 账本 ========== */
+function renderDonations() {
+  const income = allDonations.filter(d => d.type === 'income').reduce((s,d)=>s+Number(d.amount),0);
+  const expense = allDonations.filter(d => d.type === 'expense').reduce((s,d)=>s+Number(d.amount),0);
+  $('#totalIncome').textContent = '¥' + income.toFixed(0);
+  $('#totalExpense').textContent = '¥' + expense.toFixed(0);
+  $('#balance').textContent = '¥' + (income - expense).toFixed(0);
+
+  $('#donList').innerHTML = allDonations.length ? allDonations.map(d => {
+    const isIn = d.type === 'income';
+    return `<div class="card" style="padding:13px 16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong>${esc(d.nickname)}</strong>
+            <span style="font-weight:700;color:${isIn?'#3d6b56':'#c0616f'}">${isIn?'+':'-'}¥${Number(d.amount).toFixed(2)}</span>
+          </div>
+          <div class="muted" style="margin-top:4px">${d.date} ${d.note?'· '+esc(d.note):''}</div>
+        </div>
+        ${isAdmin ? `<button class="del-btn" onclick="deleteDonation('${d.id}')">🗑</button>` : ''}
+      </div>
+    </div>`;
+  }).join('') : '<div class="empty">还没有记录。</div>';
 }
 
 $('#donationForm').onsubmit = async (e) => {
   e.preventDefault();
   const { error } = await sb.from('donations').insert({
     date: $('#donDate').value,
+    type: $('#donType').value,
     nickname: $('#donNick').value.trim(),
     amount: Number($('#donAmount').value),
     note: $('#donNote').value.trim()
   });
   if (error) return alert(error.message);
   e.target.reset();
-  loadDonations();
+  $('#donDate').valueAsDate = new Date();
+  allDonations = (await sb.from('donations').select('*').order('date',{ascending:false})).data || [];
+  renderDonations();
   alert('已记录');
 };
 
-async function loadStats() {
-  const [{ data: cats }, { data: donations }] = await Promise.all([
-    sb.from('cats').select('*'),
-    sb.from('donations').select('*')
-  ]);
-  const total = (donations || []).reduce((s, d) => s + Number(d.amount), 0);
-  const monthly = {};
-  (donations || []).forEach(d => {
-    const m = (d.date || '').slice(0, 7);
-    monthly[m] = (monthly[m] || 0) + Number(d.amount);
-  });
-  const max = Math.max(1, ...Object.values(monthly));
-  const bars = Object.keys(monthly).sort().map(m => `<div class="muted">${m} · ¥${monthly[m].toFixed(2)}</div><div class="bar"><i style="width:${monthly[m] / max * 100}%"></i></div>`).join('');
-  $('#statsBox').innerHTML = `
-    <div class="card">
-      <div>毛孩子档案 <strong>${(cats || []).length}</strong></div>
-      <div>累计捐款 <strong>¥${total.toFixed(2)}</strong></div>
-      <div>捐款笔数 <strong>${(donations || []).length}</strong></div>
-    </div>
-    <div class="card"><h3>月度捐款</h3>${bars || '<div class="muted">暂无数据</div>'}</div>`;
+async function deleteDonation(id) {
+  if (!isAdmin) return alert('请先以管理员身份登录');
+  if (!confirm('删除这条记录？')) return;
+  await sb.from('donations').delete().eq('id', id);
+  allDonations = (await sb.from('donations').select('*').order('date',{ascending:false})).data || [];
+  renderDonations();
 }
 
-loadCats();
+/* ========== 看板 ========== */
+function renderStats() {
+  $('#statCats').textContent = allCats.length;
+  const income = allDonations.filter(d=>d.type==='income').reduce((s,d)=>s+Number(d.amount),0);
+  const expense = allDonations.filter(d=>d.type==='expense').reduce((s,d)=>s+Number(d.amount),0);
+  $('#statIncome').textContent = '¥' + income.toFixed(0);
+  $('#statExpense').textContent = '¥' + expense.toFixed(0);
+
+  const statusCount = {};
+  allCats.forEach(c => statusCount[c.status||'活跃'] = (statusCount[c.status||'活跃']||0)+1);
+  const total = allCats.length || 1;
+  $('#statusBars').innerHTML = Object.entries(statusCount).map(([k,v]) =>
+    `<div class="bar-wrap">
+      <div class="bar-label"><span>${k}</span><span>${v}</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${v/total*100}%"></div></div>
+    </div>`
+  ).join('') || '<div class="muted">暂无数据</div>';
+
+  const rank = {};
+  allDonations.filter(d=>d.type==='income').forEach(d => rank[d.nickname]=(rank[d.nickname]||0)+Number(d.amount));
+  const sorted = Object.entries(rank).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxR = sorted[0]?.[1] || 1;
+  $('#rankBars').innerHTML = sorted.map(([k,v]) =>
+    `<div class="bar-wrap">
+      <div class="bar-label"><span>${esc(k)}</span><span>¥${v.toFixed(0)}</span></div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${v/maxR*100}%;background:var(--mint)"></div></div>
+    </div>`
+  ).join('') || '<div class="muted">暂无捐款数据</div>';
+
+  drawMonthlyChart();
+}
+
+function drawMonthlyChart() {
+  const monthly = {};
+  allDonations.forEach(d => {
+    const m = (d.date||'').slice(0,7);
+    if (!m) return;
+    if (!monthly[m]) monthly[m] = { income:0, expense:0 };
+    if (d.type === 'income') monthly[m].income += Number(d.amount);
+    else monthly[m].expense += Number(d.amount);
+  });
+  const keys = Object.keys(monthly).sort();
+  const data = keys.map(m => ({ month:m.slice(5), income:monthly[m].income, expense:monthly[m].expense }));
+
+  const canvas = document.getElementById('monthlyChart');
+  if (!data.length) { canvas.parentElement.style.display='none'; return; }
+  canvas.parentElement.style.display='block';
+
+  const chart = new F2.Chart({ el: canvas, pixelRatio: window.devicePixelRatio });
+  chart.source(data);
+  chart.axis('month', { label: { fontSize: 10 } });
+  chart.axis('value', { label: { fontSize: 10 } });
+  chart.legend({ position: 'top' });
+  chart.interval().position('month*value').color('type').adjust('dodge');
+  chart.render();
+}
+
+/* ========== 年报 ========== */
+$('#genReportBtn').onclick = async () => {
+  const year = $('#reportYear').value || new Date().getFullYear();
+  const yCats = allCats.filter(c => (c.appeared_at||c.created_at||'').startsWith(String(year)));
+  const yDon = allDonations.filter(d => (d.date||'').startsWith(String(year)));
+  const yIncome = yDon.filter(d=>d.type==='income').reduce((s,d)=>s+Number(d.amount),0);
+  const yExpense = yDon.filter(d=>d.type==='expense').reduce((s,d)=>s+Number(d.amount),0);
+  const yStatus = {};
+  yCats.forEach(c => yStatus[c.status||'活跃']=(yStatus[c.status||'活跃']||0)+1);
+
+  $('#reportArea').innerHTML = `
+    <div class="report-cover">
+      <h2>🐾 ${year} 毛孩子年报</h2>
+      <p>小区流浪毛孩子共同档案</p>
+    </div>
+    <div class="card">
+      <h3>📋 档案</h3>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-num">${yCats.length}</div><div class="stat-label">新增档案</div></div>
+        <div class="stat-box"><div class="stat-num">${Object.entries(yStatus).map(([k,v])=>k+' '+v).join(' / ')||'—'}</div><div class="stat-label">状态分布</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>💰 账本</h3>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-num">¥${yIncome.toFixed(0)}</div><div class="stat-label">总收入</div></div>
+        <div class="stat-box"><div class="stat-num">¥${yExpense.toFixed(0)}</div><div class="stat-label">总开销</div></div>
+        <div class="stat-box"><div class="stat-num">¥${(yIncome-yExpense).toFixed(0)}</div><div class="stat-label">结余</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>❤️ 感谢每一位</h3>
+      <p style="line-height:1.8;margin:0">${yDon.filter(d=>d.type==='income').length} 笔捐款，
+      ${new Set(yDon.filter(d=>d.type==='income').map(d=>d.nickname)).size} 位邻居参与。
+      毛孩子的每一口饭、每一次绝育，都来自你们的善意。</p>
+    </div>
+    <p class="muted" style="text-align:center;padding:10px">长按图片保存 · ${new Date().toLocaleDateString('zh-CN')}</p>
+  `;
+
+  await new Promise(r => setTimeout(r, 200));
+  const el = $('#reportArea');
+  const canvas = await html2canvas(el, { scale: 2, useCORS: true, backgroundColor: '#fdf8f3' });
+  const url = canvas.toDataURL('image/jpeg', 0.92);
+
+  const img = document.createElement('img');
+  img.src = url;
+  img.style.width = '100%';
+  img.style.borderRadius = '16px';
+  img.style.marginTop = '12px';
+  $('#reportArea').appendChild(img);
+
+  const tip = document.createElement('p');
+  tip.className = 'muted';
+  tip.style.textAlign = 'center';
+  tip.textContent = '↑ 长按图片保存到相册';
+  $('#reportArea').appendChild(tip);
+};
+
+/* ========== 工具 ========== */
+function esc(s) {
+  return String(s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+/* ========== 启动 ========== */
+loadSettings();
+loadAll();
+updateAdminBtn();
+$('#donDate').valueAsDate = new Date();
+$('#reportYear').value = new Date().getFullYear();
 </script>
 </body>
 </html>
