@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>毛孩子户口本</title>
+<style>
+:root{--bg:#fbf7f2;--card:#fff;--ink:#4a3f35;--muted:#8a7f74;--accent:#f6b6c1;--mint:#bfe3d0;--line:#eee6dc}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:var(--bg);color:var(--ink);padding-bottom:40px}
+header{padding:18px 16px 8px;font-size:22px;font-weight:700}
+nav{display:flex;gap:8px;padding:0 16px 12px;position:sticky;top:0;background:var(--bg);z-index:2}
+nav button{flex:1;border:0;border-radius:999px;padding:10px;background:#fff;color:var(--muted);font-size:14px}
+nav button.active{background:var(--accent);color:#fff}
+main{padding:0 16px}
+section{display:none} section.active{display:block}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 4px 16px rgba(0,0,0,.04)}
+h3{margin:0 0 8px;font-size:16px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;margin:6px 0;font-size:14px;background:#fff;color:var(--ink)}
+button.primary{width:100%;border:0;border-radius:999px;padding:12px;background:var(--accent);color:#fff;font-weight:600;margin-top:6px}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:var(--mint);color:#315b48;margin-right:4px}
+.muted{color:var(--muted);font-size:12px}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.bar{height:8px;background:#f1e8de;border-radius:999px;overflow:hidden;margin:4px 0 10px}
+.bar>i{display:block;height:100%;background:var(--accent)}
+</style>
+</head>
+<body>
+<header>🐾 毛孩子户口本</header>
+<nav>
+  <button data-tab="cats" class="active">档案</button>
+  <button data-tab="donations">捐款</button>
+  <button data-tab="stats">统计</button>
+</nav>
+<main>
+<section id="cats" class="active">
+  <div class="card">
+    <h3>新增档案</h3>
+    <form id="catForm">
+      <input id="catName" placeholder="名字" required>
+      <select id="catStatus">
+        <option>活跃</option><option>已绝育</option><option>已消失</option><option>已领养</option>
+      </select>
+      <div class="row">
+        <input type="date" id="catAppeared">
+        <input type="date" id="catSterilized">
+      </div>
+      <input type="date" id="catDisappeared">
+      <input id="catArea" placeholder="常出没区域">
+      <textarea id="catStory" placeholder="小故事 / 小事件"></textarea>
+      <input type="file" id="catPhoto" accept="image/*">
+      <button class="primary">保存档案</button>
+    </form>
+  </div>
+  <div id="catList"></div>
+</section>
+
+<section id="donations">
+  <div class="card">
+    <h3>记一笔捐款</h3>
+    <form id="donationForm">
+      <input type="date" id="donDate" required>
+      <input id="donNick" placeholder="网名" required>
+      <input type="number" id="donAmount" placeholder="金额" step="0.01" required>
+      <input id="donNote" placeholder="备注（可选）">
+      <button class="primary">记一笔</button>
+    </form>
+  </div>
+  <div id="donList"></div>
+</section>
+
+<section id="stats">
+  <div id="statsBox"></div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SB_URL = 'YOUR_SUPABASE_URL';
+const SB_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const sb = supabase.createClient(SB_URL, SB_KEY);
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+function showTab(id) {
+  $$('section').forEach(s => s.classList.toggle('active', s.id === id));
+  $$('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  if (id === 'cats') loadCats();
+  if (id === 'donations') loadDonations();
+  if (id === 'stats') loadStats();
+}
+$$('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+async function loadCats() {
+  const { data: cats, error } = await sb.from('cats').select('*').order('created_at', { ascending: false });
+  if (error) return alert(error.message);
+  const { data: photos } = await sb.from('photos').select('*').order('created_at', { ascending: false });
+  $('#catList').innerHTML = cats.length ? cats.map(c => {
+    const ps = (photos || []).filter(p => p.cat_id === c.id);
+    return `<div class="card">
+      <div><strong>${c.name}</strong> <span class="tag">${c.status || '活跃'}</span></div>
+      <div class="muted">出现 ${c.appeared_at || '-'} · 绝育 ${c.sterilized_at || '-'} · 消失 ${c.disappeared_at || '-'}</div>
+      <div class="muted">${c.area || ''}</div>
+      <p>${c.story || ''}</p>
+      <div class="photos">${ps.map(p => `<img src="${p.url}" alt="">`).join('')}</div>
+    </div>`;
+  }).join('') : '<div class="card muted">还没有档案，先添加一只吧。</div>';
+}
+
+$('#catForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const payload = {
+    name: $('#catName').value.trim(),
+    status: $('#catStatus').value,
+    appeared_at: $('#catAppeared').value || null,
+    sterilized_at: $('#catSterilized').value || null,
+    disappeared_at: $('#catDisappeared').value || null,
+    area: $('#catArea').value.trim(),
+    story: $('#catStory').value.trim()
+  };
+  if (!payload.name) return alert('请填写名字');
+  const { data: cat, error } = await sb.from('cats').insert(payload).select().single();
+  if (error) return alert(error.message);
+  const file = $('#catPhoto').files[0];
+  if (file) {
+    const path = `${cat.id}/${Date.now()}-${file.name}`;
+    const { error: upErr } = await sb.storage.from('photos').upload(path, file);
+    if (upErr) alert('照片上传失败：' + upErr.message);
+    else {
+      const { data: pub } = sb.storage.from('photos').getPublicUrl(path);
+      await sb.from('photos').insert({ cat_id: cat.id, url: pub.publicUrl, uploader: '邻居', caption: '' });
+    }
+  }
+  e.target.reset();
+  loadCats();
+  alert('已保存');
+};
+
+async function loadDonations() {
+  const { data, error } = await sb.from('donations').select('*').order('date', { ascending: false });
+  if (error) return alert(error.message);
+  $('#donList').innerHTML = data.length ? data.map(d => `<div class="card">
+    <div><strong>${d.nickname}</strong> <span class="tag">¥${Number(d.amount).toFixed(2)}</span></div>
+    <div class="muted">${d.date} ${d.note || ''}</div>
+  </div>`).join('') : '<div class="card muted">还没有捐款记录。</div>';
+}
+
+$('#donationForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const { error } = await sb.from('donations').insert({
+    date: $('#donDate').value,
+    nickname: $('#donNick').value.trim(),
+    amount: Number($('#donAmount').value),
+    note: $('#donNote').value.trim()
+  });
+  if (error) return alert(error.message);
+  e.target.reset();
+  loadDonations();
+  alert('已记录');
+};
+
+async function loadStats() {
+  const [{ data: cats }, { data: donations }] = await Promise.all([
+    sb.from('cats').select('*'),
+    sb.from('donations').select('*')
+  ]);
+  const total = (donations || []).reduce((s, d) => s + Number(d.amount), 0);
+  const monthly = {};
+  (donations || []).forEach(d => {
+    const m = (d.date || '').slice(0, 7);
+    monthly[m] = (monthly[m] || 0) + Number(d.amount);
+  });
+  const max = Math.max(1, ...Object.values(monthly));
+  const bars = Object.keys(monthly).sort().map(m => `<div class="muted">${m} · ¥${monthly[m].toFixed(2)}</div><div class="bar"><i style="width:${monthly[m] / max * 100}%"></i></div>`).join('');
+  $('#statsBox').innerHTML = `
+    <div class="card">
+      <div>毛孩子档案 <strong>${(cats || []).length}</strong></div>
+      <div>累计捐款 <strong>¥${total.toFixed(2)}</strong></div>
+      <div>捐款笔数 <strong>${(donations || []).length}</strong></div>
+    </div>
+    <div class="card"><h3>月度捐款</h3>${bars || '<div class="muted">暂无数据</div>'}</div>`;
+}
+
+loadCats();
+</script>
+</body>
+</html>
