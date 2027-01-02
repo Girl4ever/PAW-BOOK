@@ -61,6 +61,8 @@ textarea{min-height:70px;resize:vertical}
   line-height:20px;text-align:center;padding:0;cursor:pointer;}
 .del-btn{border:0;background:#f7efe8;color:#b08b7a;border-radius:50%;
   width:30px;height:30px;font-size:14px;cursor:pointer;flex-shrink:0;}
+.mini-btn{border:0;background:#f5efe8;color:#8d7b6f;border-radius:8px;
+  width:24px;height:24px;font-size:11px;cursor:pointer;padding:0;}
 .empty{text-align:center;padding:28px 16px;color:var(--muted);font-size:13px}
 .bar-wrap{margin:10px 0}
 .bar-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
@@ -82,7 +84,6 @@ textarea{min-height:70px;resize:vertical}
 .cat-list-item{background:var(--card);border-radius:14px;padding:13px 14px;
   margin-bottom:8px;cursor:pointer;box-shadow:0 2px 8px rgba(74,63,53,.04);
   display:flex;justify-content:space-between;align-items:center;gap:8px;}
-.cat-list-item:active{transform:scale(.99)}
 .cat-list-main{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
 .cat-list-name{font-weight:700;font-size:15px}
 .cat-list-meta{display:flex;gap:10px;font-size:11px;flex-shrink:0}
@@ -94,9 +95,9 @@ textarea{min-height:70px;resize:vertical}
 .expense-summary{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .expense-tag{background:var(--accent-soft);color:#a05a6b;border-radius:999px;
   padding:3px 10px;font-size:11px;font-weight:600;}
-.expense-list{display:flex;flex-direction:column;gap:4px}
-.expense-item{display:flex;justify-content:space-between;font-size:12px;
-  color:var(--muted);padding:3px 0;}
+.expense-list{display:flex;flex-direction:column;gap:6px}
+.expense-item{display:flex;justify-content:space-between;align-items:flex-start;
+  font-size:12px;color:var(--muted);padding:3px 0;gap:6px;}
 .mc-chart{display:flex;align-items:flex-end;height:140px;gap:6px;padding:10px 0 0}
 .mc-col{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
 .mc-bars{display:flex;align-items:flex-end;gap:2px;height:110px;width:100%;justify-content:center}
@@ -108,6 +109,20 @@ textarea{min-height:70px;resize:vertical}
 .mc-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
 .mc-dot.income{background:var(--mint)}
 .mc-dot.expense{background:var(--accent)}
+
+/* 凭证缩略图 */
+.receipt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.receipt-item{position:relative}
+.receipt-item img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;border:1px solid var(--line)}
+.receipt-remove{position:absolute;top:3px;right:3px;width:20px;height:20px;border:0;
+  border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:12px;
+  line-height:20px;text-align:center;padding:0;cursor:pointer;}
+.receipt-mini-row{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.receipt-mini-row img{width:34px;height:34px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.receipt-badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;
+  color:#7a6a5e;background:#f5efe8;border-radius:999px;padding:2px 8px;
+  cursor:pointer;border:0;margin-top:4px;}
+
 #reportArea{padding:4px}
 .report-cover{background:linear-gradient(135deg,#fde8ee,#fdf8f3);border-radius:20px;
   padding:24px 18px;text-align:center;margin-bottom:14px;}
@@ -162,7 +177,7 @@ textarea{min-height:70px;resize:vertical}
       <label>消失时间（如适用）</label><input type="date" id="catDisappeared">
       <label>常出没区域</label><input id="catArea" placeholder="比如：3 号楼车棚">
       <label>小故事 / 小事件</label><textarea id="catStory" placeholder="它第一次出现的样子、和谁最亲、有什么习惯…"></textarea>
-      <label>上传照片</label><input type="file" id="catPhoto" accept="image/*">
+      <label>上传照片（可多选）</label><input type="file" id="catPhoto" accept="image/*" multiple>
       <button class="btn btn-primary" type="submit">保存档案</button>
     </form>
   </div>
@@ -195,6 +210,7 @@ textarea{min-height:70px;resize:vertical}
       <label>网名 / 用途 *</label><input id="donNick" placeholder="捐款填网名，开销填用途" required>
       <label>金额（元）*</label><input type="number" id="donAmount" step="0.01" min="0.01" placeholder="0.00" required>
       <label>备注</label><input id="donNote" placeholder="比如：买猫粮 / 绝育手术">
+      <label>凭证照片（可多选，选填）</label><input type="file" id="donPhotos" accept="image/*" multiple>
       <button class="btn btn-primary" type="submit">记一笔</button>
     </form>
   </div>
@@ -240,8 +256,15 @@ textarea{min-height:70px;resize:vertical}
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.supabase || document.write('<script src="https://cdn.jsdmirror.com/npm/@supabase/supabase-js@2"><\/script>');</script>
+<script>window.supabase || document.write('<script src="https://unpkg.com/@supabase/supabase-js@2"><\/script>');</script>
+<script>window.supabase || document.write('<script src="https://gcore.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');</script>
+
+<script src="https://fastly.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>window.html2canvas || document.write('<script src="https://cdn.jsdmirror.com/npm/html2canvas@1.4.1/dist/html2canvas.min.js"><\/script>');</script>
+<script>window.html2canvas || document.write('<script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js"><\/script>');</script>
+
 <script>
 (function(){
 'use strict';
@@ -258,6 +281,11 @@ let expandedExpense = new Set();
 let adminPassword = DEFAULT_PASSWORD;
 let isAdmin = sessionStorage.getItem('isAdmin') === '1';
 
+/* 弹窗内临时凭证状态 */
+let modalReceipts = [];
+let modalRemovedPaths = [];
+let modalSaving = false;
+
 function $(s){ return document.querySelector(s); }
 function $$(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -268,13 +296,21 @@ function showStatus(msg){
   el.textContent = msg;
   el.classList.add('show');
 }
-function hideStatus(){
-  const el = $('#statusBar');
-  if (el) el.classList.remove('show');
+
+function parsePhotos(v){
+  if (!v) return [];
+  if (Array.isArray(v)) return v.filter(function(x){ return x && x.url; });
+  if (typeof v === 'string'){
+    try {
+      const a = JSON.parse(v);
+      return Array.isArray(a) ? a.filter(function(x){ return x && x.url; }) : [];
+    } catch(e){ return []; }
+  }
+  return [];
 }
 
 try {
-  if (!window.supabase) throw new Error('Supabase SDK 未加载，请检查网络');
+  if (!window.supabase) throw new Error('Supabase SDK 未加载，请检查网络或刷新页面');
   sb = window.supabase.createClient(SB_URL, SB_KEY);
 } catch (e) {
   showStatus('⚠️ ' + e.message);
@@ -329,27 +365,162 @@ function setAdmin(v){
   try { renderDonations(); } catch(e){}
 }
 
-function openModal(title, bodyHTML, onOk){
+function openModal(title, bodyHTML, onOk, opts){
+  opts = opts || {};
   $('#modalTitle').textContent = title;
   $('#modalBody').innerHTML = bodyHTML;
   $('#modal').classList.add('show');
+  $('#modalCancel').textContent = opts.cancelText || '取消';
+  $('#modalOk').textContent = opts.okText || '确定';
+  $('#modalOk').style.display = opts.hideOk ? 'none' : '';
   $('#modalOk').onclick = async function(){
+    if (modalSaving) return;
+    modalSaving = true;
+    const oldText = $('#modalOk').textContent;
     try {
+      $('#modalOk').textContent = '保存中…';
       const r = await onOk();
       if (r !== false) closeModal();
     } catch(e){
       console.error(e);
       alert('操作出错：' + (e.message || e));
+    } finally {
+      modalSaving = false;
+      $('#modalOk').textContent = oldText;
     }
   };
   $('#modalCancel').onclick = closeModal;
 }
-function closeModal(){ $('#modal').classList.remove('show'); }
+function closeModal(){
+  $('#modal').classList.remove('show');
+  modalReceipts = [];
+  modalRemovedPaths = [];
+}
 
+/* ===== 图片压缩与多图上传 ===== */
+function compressImage(file){
+  return new Promise(function(resolve){
+    try {
+      if (!file || !/^image\//.test(file.type) || /gif/i.test(file.type)) return resolve(file);
+      const reader = new FileReader();
+      reader.onload = function(ev){
+        const img = new Image();
+        img.onload = function(){
+          try {
+            const max = 1200;
+            let w = img.width, h = img.height;
+            if (w > max || h > max){
+              if (w > h){ h = Math.round(h * max / w); w = max; }
+              else { w = Math.round(w * max / h); h = max; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            canvas.toBlob(function(blob){
+              resolve(blob || file);
+            }, 'image/jpeg', 0.82);
+          } catch(e){ resolve(file); }
+        };
+        img.onerror = function(){ resolve(file); };
+        img.src = ev.target.result;
+      };
+      reader.onerror = function(){ resolve(file); };
+      reader.readAsDataURL(file);
+    } catch(e){ resolve(file); }
+  });
+}
+
+async function uploadFiles(files, folder){
+  const list = Array.prototype.slice.call(files || []);
+  if (!list.length || !sb) return [];
+  const uploaded = [];
+  for (let i = 0; i < list.length; i++){
+    const raw = list[i];
+    const blob = await compressImage(raw);
+    const path = folder + '/' + Date.now() + '_' + i + '_' + Math.floor(Math.random()*10000) + '.jpg';
+    const up = await sb.storage.from('photos').upload(path, blob, { upsert: true, contentType: 'image/jpeg' });
+    if (!up.error){
+      const pub = sb.storage.from('photos').getPublicUrl(path);
+      uploaded.push({ url: pub.data.publicUrl, path: path });
+    } else {
+      console.error('upload error', up.error);
+    }
+  }
+  return uploaded;
+}
+
+async function uploadPhotosForCat(catId, files){
+  const uploaded = await uploadFiles(files, 'cats/' + catId);
+  for (let i = 0; i < uploaded.length; i++){
+    await sb.from('photos').insert({ cat_id: catId, url: uploaded[i].url, path: uploaded[i].path });
+  }
+  return uploaded.length;
+}
+
+async function removeStoragePaths(paths){
+  const arr = (paths || []).filter(Boolean);
+  if (arr.length && sb) await sb.storage.from('photos').remove(arr);
+}
+
+function renderReceiptGrid(containerId, editable){
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (!modalReceipts.length){
+    el.innerHTML = '<div class="muted" style="padding:6px 0">还没有凭证照片</div>';
+    return;
+  }
+  el.innerHTML = modalReceipts.map(function(p, idx){
+    return '<div class="receipt-item">' +
+      '<img src="' + esc(p.url) + '">' +
+      (editable ? '<button type="button" class="receipt-remove" data-remove-receipt="' + idx + '">×</button>' : '') +
+    '</div>';
+  }).join('');
+}
+
+function renderReceiptMini(photos, viewAttr){
+  const ps = parsePhotos(photos);
+  if (!ps.length) return '';
+  const thumbs = ps.slice(0, 4).map(function(p){
+    return '<img src="' + esc(p.url) + '">';
+  }).join('');
+  return '<div class="receipt-mini-row" data-view-receipts="' + esc(viewAttr) + '">' + thumbs + '</div>';
+}
+
+function viewReceipts(title, photos){
+  const ps = parsePhotos(photos);
+  if (!ps.length) return;
+  openModal(title,
+    '<div class="receipt-grid">' +
+      ps.map(function(p){ return '<div class="receipt-item"><img src="' + esc(p.url) + '"></div>'; }).join('') +
+    '</div><p class="muted" style="margin:10px 0 0">长按图片可保存到相册</p>',
+    function(){ return true; },
+    { cancelText: '关闭', okText: '关闭' }
+  );
+}
+
+function findReceiptsByRef(ref){
+  if (!ref) return { title: '', photos: [] };
+  const parts = ref.split(':');
+  const kind = parts[0], id = parts[1];
+  if (kind === 'exp'){
+    const ex = allExpenses.find(function(x){ return x.id === id; });
+    if (!ex) return { title: '', photos: [] };
+    return { title: '开销凭证 · ' + ex.type + ' ¥' + Number(ex.amount).toFixed(2), photos: parsePhotos(ex.photos) };
+  }
+  if (kind === 'don'){
+    const d = allDonations.find(function(x){ return x.id === id; });
+    if (!d) return { title: '', photos: [] };
+    return { title: '账本凭证 · ' + d.nickname + ' ¥' + Number(d.amount).toFixed(2), photos: parsePhotos(d.photos) };
+  }
+  return { title: '', photos: [] };
+}
+
+/* ===== 全局点击事件委托 ===== */
 document.addEventListener('click', function(e){
   let t = e.target;
   if (t && t.nodeType === 3) t = t.parentElement;
-  if (!t) return;
+  if (!t || !t.closest) return;
 
   if (t.id === 'adminBtn'){
     if (isAdmin){
@@ -357,7 +528,8 @@ document.addEventListener('click', function(e){
         '<p class="muted" style="margin:0 0 12px">你已解锁删除权限</p>' +
         '<button class="btn btn-ghost" id="changePwdBtn" style="width:100%;margin-top:0">更改密码</button>' +
         '<button class="btn btn-ghost" id="logoutBtn" style="width:100%;margin-top:10px;background:#fde8ee;color:#c0616f">退出管理员</button>',
-        function(){ return false; }
+        function(){ return false; },
+        { cancelText: '关闭', hideOk: true }
       );
       setTimeout(function(){
         const c = document.getElementById('changePwdBtn');
@@ -386,13 +558,29 @@ document.addEventListener('click', function(e){
     return;
   }
 
-  const tabBtn = t.closest ? t.closest('[data-tab]') : null;
-  if (tabBtn){
-    showTab(tabBtn.getAttribute('data-tab'));
+  const rmReceipt = t.closest('[data-remove-receipt]');
+  if (rmReceipt){
+    const idx = Number(rmReceipt.getAttribute('data-remove-receipt'));
+    if (!isNaN(idx) && modalReceipts[idx]){
+      if (modalReceipts[idx].path) modalRemovedPaths.push(modalReceipts[idx].path);
+      modalReceipts.splice(idx, 1);
+      renderReceiptGrid('modalReceiptsGrid', true);
+    }
     return;
   }
 
-  const vt = t.closest ? t.closest('.vt-btn') : null;
+  const viewRec = t.closest('[data-view-receipts]');
+  if (viewRec){
+    const ref = viewRec.getAttribute('data-view-receipts');
+    const info = findReceiptsByRef(ref);
+    if (info.photos.length) viewReceipts(info.title, info.photos);
+    return;
+  }
+
+  const tabBtn = t.closest('[data-tab]');
+  if (tabBtn){ showTab(tabBtn.getAttribute('data-tab')); return; }
+
+  const vt = t.closest('.vt-btn');
   if (vt){
     $$('.vt-btn').forEach(function(x){ x.classList.remove('active'); });
     vt.classList.add('active');
@@ -401,7 +589,7 @@ document.addEventListener('click', function(e){
     return;
   }
 
-  const chip = t.closest ? t.closest('[data-cat-filter]') : null;
+  const chip = t.closest('[data-cat-filter]');
   if (chip){
     $$('[data-cat-filter]').forEach(function(x){ x.classList.remove('on'); });
     chip.classList.add('on');
@@ -410,20 +598,29 @@ document.addEventListener('click', function(e){
     return;
   }
 
-  const item = t.closest ? t.closest('.cat-list-item') : null;
-  if (item){
-    const id = item.getAttribute('data-cat-id');
-    if (id) showCatDetail(id);
+  const editCat = t.closest('[data-edit-cat]');
+  if (editCat){
+    const id = editCat.getAttribute('data-edit-cat');
+    if ($('#modal').classList.contains('show')) closeModal();
+    openEditCatModal(id);
     return;
   }
 
-  const delCat = t.closest ? t.closest('[data-del-cat]') : null;
+  const addPhoto = t.closest('[data-add-photo]');
+  if (addPhoto){
+    const id = addPhoto.getAttribute('data-add-photo');
+    if ($('#modal').classList.contains('show')) closeModal();
+    openAddPhotoModal(id);
+    return;
+  }
+
+  const delCat = t.closest('[data-del-cat]');
   if (delCat){ deleteCat(delCat.getAttribute('data-del-cat')); return; }
 
-  const delPhoto = t.closest ? t.closest('[data-del-photo]') : null;
+  const delPhoto = t.closest('[data-del-photo]');
   if (delPhoto){ deletePhoto(delPhoto.getAttribute('data-del-photo'), delPhoto.getAttribute('data-path')); return; }
 
-  const toggle = t.closest ? t.closest('[data-toggle-expense]') : null;
+  const toggle = t.closest('[data-toggle-expense]');
   if (toggle){
     const id = toggle.getAttribute('data-toggle-expense');
     if (expandedExpense.has(id)) expandedExpense.delete(id); else expandedExpense.add(id);
@@ -431,11 +628,36 @@ document.addEventListener('click', function(e){
     return;
   }
 
-  const addExp = t.closest ? t.closest('[data-add-expense]') : null;
-  if (addExp){ openExpenseModal(addExp.getAttribute('data-add-expense')); return; }
+  const addExp = t.closest('[data-add-expense]');
+  if (addExp){
+    const id = addExp.getAttribute('data-add-expense');
+    if ($('#modal').classList.contains('show')) closeModal();
+    openExpenseModal(id);
+    return;
+  }
 
-  const delDon = t.closest ? t.closest('[data-del-donation]') : null;
+  const editExp = t.closest('[data-edit-expense]');
+  if (editExp){
+    if ($('#modal').classList.contains('show')) closeModal();
+    openExpenseModal(null, editExp.getAttribute('data-edit-expense'));
+    return;
+  }
+
+  const delExp = t.closest('[data-del-expense]');
+  if (delExp){ deleteExpense(delExp.getAttribute('data-del-expense')); return; }
+
+  const editDon = t.closest('[data-edit-donation]');
+  if (editDon){ openEditDonationModal(editDon.getAttribute('data-edit-donation')); return; }
+
+  const delDon = t.closest('[data-del-donation]');
   if (delDon){ deleteDonation(delDon.getAttribute('data-del-donation')); return; }
+
+  const item = t.closest('.cat-list-item');
+  if (item){
+    const id = item.getAttribute('data-cat-id');
+    if (id) showCatDetail(id);
+    return;
+  }
 });
 
 function changePasswordModal(){
@@ -460,12 +682,8 @@ function changePasswordModal(){
 }
 
 function showTab(id){
-  $$('main section').forEach(function(s){
-    s.classList.toggle('active', s.id === id);
-  });
-  $$('nav button').forEach(function(b){
-    b.classList.toggle('active', b.getAttribute('data-tab') === id);
-  });
+  $$('main section').forEach(function(s){ s.classList.toggle('active', s.id === id); });
+  $$('nav button').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-tab') === id); });
   try {
     if (id === 'cats') renderCats();
     else if (id === 'donations') renderDonations();
@@ -506,14 +724,8 @@ function renderCats(){
     container.innerHTML = list.map(function(c){
       const st = catExpenseStats(c.id);
       return '<div class="cat-list-item" data-cat-id="' + c.id + '">' +
-        '<div class="cat-list-main">' +
-          '<span class="cat-list-name">' + esc(c.name) + '</span>' +
-          statusTag(c.status) +
-        '</div>' +
-        '<div class="cat-list-meta">' +
-          '<span class="muted">' + (c.appeared_at || '—') + '</span>' +
-          '<span class="muted">💰¥' + st.total.toFixed(0) + '</span>' +
-        '</div>' +
+        '<div class="cat-list-main"><span class="cat-list-name">' + esc(c.name) + '</span>' + statusTag(c.status) + '</div>' +
+        '<div class="cat-list-meta"><span class="muted">' + (c.appeared_at || '—') + '</span><span class="muted">💰¥' + st.total.toFixed(0) + '</span></div>' +
       '</div>';
     }).join('');
   } else {
@@ -525,18 +737,38 @@ function renderCatCard(c){
   const ps = allPhotos.filter(function(p){ return p.cat_id === c.id; });
   const st = catExpenseStats(c.id);
   const expanded = expandedExpense.has(c.id);
-  const delBtn = isAdmin ? '<button class="del-btn" data-del-cat="' + c.id + '">🗑</button>' : '';
+  const actionBtns =
+    '<div style="display:flex;gap:6px;flex-shrink:0">' +
+      '<button class="del-btn" style="background:#eef6ff;color:#5a7fa0" data-edit-cat="' + c.id + '" title="编辑">✏️</button>' +
+      '<button class="del-btn" style="background:#f2f7f0;color:#4f7a57" data-add-photo="' + c.id + '" title="加照片">📷</button>' +
+      (isAdmin ? '<button class="del-btn" data-del-cat="' + c.id + '">🗑</button>' : '') +
+    '</div>';
   const photosHTML = ps.map(function(p){
     const del = isAdmin ? '<button class="photo-del" data-del-photo="' + p.id + '" data-path="' + esc(p.path||'') + '">×</button>' : '';
     return '<div class="photo-wrap"><img src="' + p.url + '" loading="lazy">' + del + '</div>';
   }).join('');
+
   let expenseBody = '';
   if (expanded){
     const summary = Object.keys(st.byType).map(function(t){
       return '<span class="expense-tag">' + esc(t) + ' ¥' + st.byType[t].toFixed(0) + '</span>';
     }).join('');
-    const items = st.exps.map(function(e){
-      return '<div class="expense-item"><span>' + (e.date||'') + ' · ' + esc(e.type) + (e.note ? ' · '+esc(e.note) : '') + '</span><span>¥' + Number(e.amount).toFixed(2) + '</span></div>';
+    const items = st.exps.map(function(ex){
+      const exPhotos = parsePhotos(ex.photos);
+      const receiptHTML = exPhotos.length
+        ? renderReceiptMini(ex.photos, 'exp:' + ex.id)
+        : '';
+      return '<div class="expense-item">' +
+        '<div style="flex:1;min-width:0">' +
+          '<div>' + (ex.date||'') + ' · ' + esc(ex.type) + (ex.note ? ' · '+esc(ex.note) : '') + '</div>' +
+          receiptHTML +
+        '</div>' +
+        '<span style="display:flex;align-items:center;gap:6px;flex-shrink:0">¥' + Number(ex.amount).toFixed(2) +
+          (exPhotos.length ? '<button class="receipt-badge" data-view-receipts="exp:' + ex.id + '" style="margin-top:0">📷' + exPhotos.length + '</button>' : '') +
+          '<button class="mini-btn" data-edit-expense="' + ex.id + '">✏</button>' +
+          (isAdmin ? '<button class="mini-btn" data-del-expense="' + ex.id + '">×</button>' : '') +
+        '</span>' +
+      '</div>';
     }).join('');
     expenseBody = '<div class="expense-body">' +
       (st.exps.length ? '<div class="expense-summary">' + summary + '</div><div class="expense-list">' + items + '</div>'
@@ -544,6 +776,7 @@ function renderCatCard(c){
       '<button class="btn btn-ghost" data-add-expense="' + c.id + '" style="margin-top:8px;padding:9px;font-size:13px">+ 记录开销</button>' +
     '</div>';
   }
+
   return '<div class="card">' +
     '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">' +
       '<div style="flex:1;min-width:0">' +
@@ -554,7 +787,7 @@ function renderCatCard(c){
         '<div class="muted" style="margin-top:4px">出现 ' + (c.appeared_at||'—') + ' ｜ 绝育 ' + (c.sterilized_at||'—') + ' ｜ 消失 ' + (c.disappeared_at||'—') + '</div>' +
         (c.area ? '<div class="muted" style="margin-top:4px">📍 ' + esc(c.area) + '</div>' : '') +
         (c.story ? '<p style="margin:8px 0 0;line-height:1.6">' + esc(c.story) + '</p>' : '') +
-      '</div>' + delBtn +
+      '</div>' + actionBtns +
     '</div>' +
     '<div class="photos">' + photosHTML + '</div>' +
     '<div class="expense-section">' +
@@ -566,6 +799,7 @@ function renderCatCard(c){
   '</div>';
 }
 
+/* ===== 表单提交：新增档案 / 新增账本 ===== */
 document.addEventListener('submit', async function(e){
   if (e.target && e.target.id === 'catForm'){
     e.preventDefault();
@@ -587,29 +821,28 @@ document.addEventListener('submit', async function(e){
     const res = await sb.from('cats').insert(payload).select().single();
     if (res.error){ alert('保存失败：' + res.error.message); return; }
     const cat = res.data;
-    const file = document.getElementById('catPhoto').files[0];
-    if (file){
-      const path = cat.id + '/' + Date.now() + '.jpg';
-      const up = await sb.storage.from('photos').upload(path, file, { upsert: true });
-      if (up.error){ alert('照片上传失败：' + up.error.message); }
-      else {
-        const pub = sb.storage.from('photos').getPublicUrl(path);
-        await sb.from('photos').insert({ cat_id: cat.id, url: pub.data.publicUrl, path: path });
-      }
+    const files = document.getElementById('catPhoto').files;
+    if (files && files.length){
+      const ok = await uploadPhotosForCat(cat.id, files);
+      if (ok < files.length) alert('档案已保存，但有 ' + (files.length - ok) + ' 张照片上传失败');
     }
     e.target.reset();
     await loadAll();
     alert('已保存');
   }
+
   if (e.target && e.target.id === 'donationForm'){
     e.preventDefault();
     if (!sb){ alert('Supabase 未初始化'); return; }
+    const files = document.getElementById('donPhotos').files;
+    const uploaded = (files && files.length) ? await uploadFiles(files, 'donations') : [];
     const res = await sb.from('donations').insert({
       date: document.getElementById('donDate').value,
       type: document.getElementById('donType').value,
       nickname: (document.getElementById('donNick').value || '').trim(),
       amount: Number(document.getElementById('donAmount').value),
-      note: (document.getElementById('donNote').value || '').trim()
+      note: (document.getElementById('donNote').value || '').trim(),
+      photos: uploaded
     });
     if (res.error){ alert('保存失败：' + res.error.message); return; }
     e.target.reset();
@@ -621,12 +854,87 @@ document.addEventListener('submit', async function(e){
   }
 });
 
+/* ===== 编辑毛孩子资料 ===== */
+function openEditCatModal(catId){
+  const c = allCats.find(function(x){ return x.id === catId; });
+  if (!c) return;
+  const genderOpts = ['', '公', '母'].map(function(g){
+    return '<option value="' + g + '"' + ((c.gender||'') === g ? ' selected' : '') + '>' + (g || '未知') + '</option>';
+  }).join('');
+  const statusList = ['活跃','已绝育','已消失','已领养'];
+  const statusOpts = statusList.map(function(s){
+    return '<option' + ((c.status||'活跃') === s ? ' selected' : '') + '>' + s + '</option>';
+  }).join('');
+
+  openModal('编辑 · ' + c.name,
+    '<label>名字 *</label><input id="editCatName" value="' + esc(c.name||'') + '">' +
+    '<div class="row">' +
+      '<div><label>品种</label><input id="editCatBreed" value="' + esc(c.breed||'') + '"></div>' +
+      '<div><label>花色</label><input id="editCatColor" value="' + esc(c.color||'') + '"></div>' +
+    '</div>' +
+    '<div class="row">' +
+      '<div><label>性别</label><select id="editCatGender">' + genderOpts + '</select></div>' +
+      '<div><label>状态</label><select id="editCatStatus">' + statusOpts + '</select></div>' +
+    '</div>' +
+    '<div class="row">' +
+      '<div><label>出现时间</label><input type="date" id="editCatAppeared" value="' + (c.appeared_at||'') + '"></div>' +
+      '<div><label>绝育时间</label><input type="date" id="editCatSterilized" value="' + (c.sterilized_at||'') + '"></div>' +
+    '</div>' +
+    '<label>消失时间（如适用）</label><input type="date" id="editCatDisappeared" value="' + (c.disappeared_at||'') + '">' +
+    '<label>常出没区域</label><input id="editCatArea" value="' + esc(c.area||'') + '">' +
+    '<label>小故事 / 小事件</label><textarea id="editCatStory">' + esc(c.story||'') + '</textarea>',
+    async function(){
+      const name = (document.getElementById('editCatName').value || '').trim();
+      if (!name){ alert('名字不能为空'); return false; }
+      const res = await sb.from('cats').update({
+        name: name,
+        breed: (document.getElementById('editCatBreed').value || '').trim(),
+        color: (document.getElementById('editCatColor').value || '').trim(),
+        gender: document.getElementById('editCatGender').value,
+        status: document.getElementById('editCatStatus').value,
+        appeared_at: document.getElementById('editCatAppeared').value || null,
+        sterilized_at: document.getElementById('editCatSterilized').value || null,
+        disappeared_at: document.getElementById('editCatDisappeared').value || null,
+        area: (document.getElementById('editCatArea').value || '').trim(),
+        story: (document.getElementById('editCatStory').value || '').trim()
+      }).eq('id', catId);
+      if (res.error){ alert('更新失败：' + res.error.message); return false; }
+      await loadAll();
+      alert('资料已更新');
+    }
+  );
+}
+
+/* ===== 追加照片 ===== */
+function openAddPhotoModal(catId){
+  const c = allCats.find(function(x){ return x.id === catId; });
+  if (!c) return;
+  openModal('添加照片 · ' + c.name,
+    '<label>选择照片（可多选）</label>' +
+    '<input type="file" id="morePhotosInput" accept="image/*" multiple>' +
+    '<p class="muted" style="margin:8px 0 0">支持一次选多张，手机端会自动压缩后上传。</p>',
+    async function(){
+      const input = document.getElementById('morePhotosInput');
+      const files = input ? input.files : null;
+      if (!files || !files.length){ alert('请先选择照片'); return false; }
+      const ok = await uploadPhotosForCat(catId, files);
+      await loadAll();
+      if (ok < files.length) alert('成功上传 ' + ok + ' 张，失败 ' + (files.length - ok) + ' 张');
+      else alert('已上传 ' + ok + ' 张照片');
+    }
+  );
+}
+
 async function deleteCat(id){
   if (!isAdmin){ alert('请先以管理员身份登录'); return; }
   if (!confirm('确定删除这只毛孩子的档案和所有照片吗？')) return;
   const ps = allPhotos.filter(function(p){ return p.cat_id === id; });
   const paths = ps.map(function(p){ return p.path; }).filter(Boolean);
-  if (paths.length) await sb.storage.from('photos').remove(paths);
+  const exps = allExpenses.filter(function(e){ return e.cat_id === id; });
+  exps.forEach(function(ex){
+    parsePhotos(ex.photos).forEach(function(p){ if (p.path) paths.push(p.path); });
+  });
+  await removeStoragePaths(paths);
   await sb.from('photos').delete().eq('cat_id', id);
   await sb.from('cat_expenses').delete().eq('cat_id', id);
   await sb.from('cats').delete().eq('id', id);
@@ -636,11 +944,12 @@ async function deleteCat(id){
 async function deletePhoto(pid, path){
   if (!isAdmin){ alert('请先以管理员身份登录'); return; }
   if (!confirm('删除这张照片？')) return;
-  if (path) await sb.storage.from('photos').remove([path]);
+  if (path) await removeStoragePaths([path]);
   await sb.from('photos').delete().eq('id', pid);
   await loadAll();
 }
 
+/* ===== 详情弹窗 ===== */
 function showCatDetail(id){
   const c = allCats.find(function(x){ return x.id === id; });
   if (!c) return;
@@ -651,9 +960,22 @@ function showCatDetail(id){
     ? '<div class="expense-summary" style="margin-top:6px">' +
         Object.keys(st.byType).map(function(t){ return '<span class="expense-tag">'+esc(t)+' ¥'+st.byType[t].toFixed(0)+'</span>'; }).join('') +
       '</div><div class="expense-list" style="margin-top:6px">' +
-        st.exps.map(function(e){ return '<div class="expense-item"><span>'+(e.date||'')+' · '+esc(e.type)+(e.note?' · '+esc(e.note):'')+'</span><span>¥'+Number(e.amount).toFixed(2)+'</span></div>'; }).join('') +
+        st.exps.map(function(ex){
+          const exPhotos = parsePhotos(ex.photos);
+          const rec = exPhotos.length ? renderReceiptMini(ex.photos, 'exp:' + ex.id) : '';
+          return '<div class="expense-item">' +
+            '<div style="flex:1;min-width:0">' +
+              '<div>'+(ex.date||'')+' · '+esc(ex.type)+(ex.note?' · '+esc(ex.note):'')+'</div>' + rec +
+            '</div>' +
+            '<span style="display:flex;align-items:center;gap:6px;flex-shrink:0">¥'+Number(ex.amount).toFixed(2)+
+              (exPhotos.length ? '<button class="receipt-badge" data-view-receipts="exp:'+ex.id+'" style="margin-top:0">📷'+exPhotos.length+'</button>' : '') +
+              '<button class="mini-btn" data-edit-expense="'+ex.id+'">✏</button>'+
+              (isAdmin?'<button class="mini-btn" data-del-expense="'+ex.id+'">×</button>':'')+
+            '</span></div>';
+        }).join('') +
       '</div>'
     : '<div class="muted" style="margin-top:6px">还没有开销记录</div>';
+
   openModal(c.name,
     '<div class="muted">' + (c.breed ? esc(c.breed)+' · ' : '') + (c.color ? esc(c.color)+' · ' : '') + (c.gender || '性别未知') + '</div>' +
     '<div class="muted" style="margin-top:4px">出现 ' + (c.appeared_at||'—') + ' ｜ 绝育 ' + (c.sterilized_at||'—') + ' ｜ 消失 ' + (c.disappeared_at||'—') + '</div>' +
@@ -662,29 +984,43 @@ function showCatDetail(id){
     (ps.length ? '<div class="photos">'+photosHTML+'</div>' : '') +
     '<div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">' +
       '<div style="font-weight:700">💰 开销合计 ¥'+st.total.toFixed(2)+'</div>' + expHTML +
+    '</div>' +
+    '<div style="display:flex;gap:8px;margin-top:12px">' +
+      '<button class="btn btn-ghost" data-edit-cat="'+c.id+'" style="margin-top:0;padding:9px;font-size:12px">✏️ 编辑资料</button>' +
+      '<button class="btn btn-ghost" data-add-photo="'+c.id+'" style="margin-top:0;padding:9px;font-size:12px">📷 加照片</button>' +
+      '<button class="btn btn-ghost" data-add-expense="'+c.id+'" style="margin-top:0;padding:9px;font-size:12px">💰 记开销</button>' +
     '</div>',
-    function(){ return false; }
+    function(){ return false; },
+    { cancelText: '关闭', hideOk: true }
   );
-  setTimeout(function(){
-    const body = document.getElementById('modalBody');
-    if (!body) return;
-    const btn = document.createElement('button');
-    btn.className = 'btn btn-ghost';
-    btn.style.cssText = 'margin-top:10px;padding:9px;font-size:13px;width:100%';
-    btn.textContent = '+ 记录开销';
-    btn.onclick = function(){ closeModal(); openExpenseModal(id); };
-    body.appendChild(btn);
-  }, 0);
 }
 
-function openExpenseModal(catId){
+/* ===== 新增 / 编辑猫开销（带多图凭证） ===== */
+function openExpenseModal(catId, expId){
+  let editExp = null;
+  if (expId){
+    editExp = allExpenses.find(function(x){ return x.id === expId; });
+    if (!editExp) return;
+    catId = editExp.cat_id;
+  }
   const c = allCats.find(function(x){ return x.id === catId; });
-  if (!c) return;
-  openModal('记录开销 · ' + c.name,
-    '<label>类型</label><select id="expType"><option>绝育</option><option>驱虫</option><option>疫苗</option><option>看病</option><option>其他</option></select>' +
-    '<label>金额（元）</label><input type="number" id="expAmount" step="0.01" min="0.01" placeholder="0.00">' +
-    '<label>日期</label><input type="date" id="expDate">' +
-    '<label>备注</label><input id="expNote" placeholder="可选">',
+  const title = editExp ? ('编辑开销 · ' + (c ? c.name : '')) : ('记录开销 · ' + (c ? c.name : ''));
+  const typeList = ['绝育','驱虫','疫苗','看病','其他'];
+  const typeOpts = typeList.map(function(t){
+    return '<option' + (editExp && editExp.type === t ? ' selected' : '') + '>' + t + '</option>';
+  }).join('');
+
+  modalReceipts = editExp ? parsePhotos(editExp.photos).slice() : [];
+  modalRemovedPaths = [];
+
+  openModal(title,
+    '<label>类型</label><select id="expType">' + typeOpts + '</select>' +
+    '<label>金额（元）</label><input type="number" id="expAmount" step="0.01" min="0.01" placeholder="0.00" value="' + (editExp ? editExp.amount : '') + '">' +
+    '<label>日期</label><input type="date" id="expDate" value="' + (editExp && editExp.date ? editExp.date : '') + '">' +
+    '<label>备注</label><input id="expNote" placeholder="可选" value="' + (editExp ? esc(editExp.note||'') : '') + '">' +
+    '<label>凭证照片（可一次多选）</label>' +
+    '<input type="file" id="expPhotos" accept="image/*" multiple>' +
+    '<div id="modalReceiptsGrid" class="receipt-grid"></div>',
     async function(){
       const type = document.getElementById('expType').value;
       const amount = Number(document.getElementById('expAmount').value);
@@ -692,15 +1028,48 @@ function openExpenseModal(catId){
       const note = (document.getElementById('expNote').value || '').trim();
       if (!amount || amount <= 0){ alert('请输入金额'); return false; }
       if (!sb){ alert('Supabase 未初始化'); return false; }
-      const res = await sb.from('cat_expenses').insert({ cat_id: catId, type: type, amount: amount, date: date, note: note });
+
+      const input = document.getElementById('expPhotos');
+      const files = input ? input.files : null;
+      if (files && files.length){
+        const uploaded = await uploadFiles(files, 'expenses/' + catId);
+        modalReceipts = modalReceipts.concat(uploaded);
+      }
+
+      let res;
+      if (editExp){
+        res = await sb.from('cat_expenses').update({
+          type: type, amount: amount, date: date, note: note, photos: modalReceipts
+        }).eq('id', editExp.id);
+      } else {
+        res = await sb.from('cat_expenses').insert({
+          cat_id: catId, type: type, amount: amount, date: date, note: note, photos: modalReceipts
+        });
+      }
       if (res.error){ alert('保存失败：' + res.error.message); return false; }
-      alert('已记录');
+      if (modalRemovedPaths.length) await removeStoragePaths(modalRemovedPaths);
+      alert(editExp ? '已更新' : '已记录');
       await loadAll();
     }
   );
-  setTimeout(function(){ const d = document.getElementById('expDate'); if (d) d.valueAsDate = new Date(); }, 0);
+  setTimeout(function(){
+    const d = document.getElementById('expDate');
+    if (d && !d.value) d.valueAsDate = new Date();
+    renderReceiptGrid('modalReceiptsGrid', true);
+  }, 0);
 }
 
+async function deleteExpense(id){
+  if (!isAdmin){ alert('请先以管理员身份登录'); return; }
+  if (!confirm('删除这条开销记录？')) return;
+  const ex = allExpenses.find(function(x){ return x.id === id; });
+  const paths = ex ? parsePhotos(ex.photos).map(function(p){ return p.path; }).filter(Boolean) : [];
+  if (paths.length) await removeStoragePaths(paths);
+  await sb.from('cat_expenses').delete().eq('id', id);
+  await loadAll();
+}
+
+/* ===== 账本 ===== */
 function renderDonations(){
   const ti = document.getElementById('totalIncome');
   const te = document.getElementById('totalExpense');
@@ -721,30 +1090,90 @@ function renderDonations(){
   }
   list.innerHTML = allDonations.map(function(d){
     const isIn = d.type === 'income';
-    const del = isAdmin ? '<button class="del-btn" data-del-donation="' + d.id + '">🗑</button>' : '';
+    const dPhotos = parsePhotos(d.photos);
+    const rec = dPhotos.length ? renderReceiptMini(d.photos, 'don:' + d.id) : '';
+    const action =
+      '<div style="display:flex;gap:6px;flex-shrink:0">' +
+        '<button class="del-btn" style="background:#eef6ff;color:#5a7fa0" data-edit-donation="' + d.id + '">✏️</button>' +
+        (isAdmin ? '<button class="del-btn" data-del-donation="' + d.id + '">🗑</button>' : '') +
+      '</div>';
     return '<div class="card" style="padding:13px 16px">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">' +
         '<div style="flex:1;min-width:0">' +
           '<div style="display:flex;justify-content:space-between;align-items:center">' +
             '<strong>' + esc(d.nickname) + '</strong>' +
             '<span style="font-weight:700;color:' + (isIn?'#3d6b56':'#c0616f') + '">' + (isIn?'+':'-') + '¥' + Number(d.amount).toFixed(2) + '</span>' +
           '</div>' +
           '<div class="muted" style="margin-top:4px">' + (d.date||'') + ' ' + (d.note ? '· '+esc(d.note) : '') + '</div>' +
-        '</div>' + del +
+          rec +
+          (dPhotos.length ? '<button class="receipt-badge" data-view-receipts="don:'+d.id+'">📷 凭证('+dPhotos.length+')</button>' : '') +
+        '</div>' + action +
       '</div>' +
     '</div>';
   }).join('');
 }
 
+function openEditDonationModal(id){
+  const d = allDonations.find(function(x){ return x.id === id; });
+  if (!d) return;
+  const isIncome = d.type === 'income';
+  modalReceipts = parsePhotos(d.photos).slice();
+  modalRemovedPaths = [];
+
+  openModal('编辑记录',
+    '<label>日期 *</label><input type="date" id="editDonDate" value="' + (d.date||'') + '">' +
+    '<label>类型 *</label><select id="editDonType">' +
+      '<option value="income"' + (isIncome?' selected':'') + '>捐款收入</option>' +
+      '<option value="expense"' + (!isIncome?' selected':'') + '>开销支出</option>' +
+    '</select>' +
+    '<label>网名 / 用途 *</label><input id="editDonNick" value="' + esc(d.nickname||'') + '">' +
+    '<label>金额（元）*</label><input type="number" id="editDonAmount" step="0.01" min="0.01" value="' + Number(d.amount||0).toFixed(2) + '">' +
+    '<label>备注</label><input id="editDonNote" value="' + esc(d.note||'') + '">' +
+    '<label>凭证照片（可一次多选）</label>' +
+    '<input type="file" id="donEditPhotos" accept="image/*" multiple>' +
+    '<div id="modalReceiptsGrid" class="receipt-grid"></div>',
+    async function(){
+      const date = document.getElementById('editDonDate').value;
+      const type = document.getElementById('editDonType').value;
+      const nickname = (document.getElementById('editDonNick').value || '').trim();
+      const amount = Number(document.getElementById('editDonAmount').value);
+      const note = (document.getElementById('editDonNote').value || '').trim();
+      if (!date || !nickname || !amount){ alert('日期、网名、金额不能为空'); return false; }
+
+      const input = document.getElementById('donEditPhotos');
+      const files = input ? input.files : null;
+      if (files && files.length){
+        const uploaded = await uploadFiles(files, 'donations');
+        modalReceipts = modalReceipts.concat(uploaded);
+      }
+
+      const res = await sb.from('donations').update({
+        date: date, type: type, nickname: nickname, amount: amount, note: note, photos: modalReceipts
+      }).eq('id', id);
+      if (res.error){ alert('更新失败：' + res.error.message); return false; }
+      if (modalRemovedPaths.length) await removeStoragePaths(modalRemovedPaths);
+      allDonations = await querySafe(function(){ return sb.from('donations').select('*').order('date',{ascending:false}); }, 'donations');
+      renderDonations();
+      renderStats();
+      alert('已更新');
+    }
+  );
+  setTimeout(function(){ renderReceiptGrid('modalReceiptsGrid', true); }, 0);
+}
+
 async function deleteDonation(id){
   if (!isAdmin){ alert('请先以管理员身份登录'); return; }
   if (!confirm('删除这条记录？')) return;
+  const d = allDonations.find(function(x){ return x.id === id; });
+  const paths = d ? parsePhotos(d.photos).map(function(p){ return p.path; }).filter(Boolean) : [];
+  if (paths.length) await removeStoragePaths(paths);
   await sb.from('donations').delete().eq('id', id);
   allDonations = await querySafe(function(){ return sb.from('donations').select('*').order('date',{ascending:false}); }, 'donations');
   renderDonations();
   renderStats();
 }
 
+/* ===== 看板 ===== */
 function renderStats(){
   const sc = document.getElementById('statCats');
   const si = document.getElementById('statIncome');
@@ -809,9 +1238,7 @@ function renderMonthlyChart(){
     return;
   }
   let maxVal = 1;
-  keys.forEach(function(m){
-    maxVal = Math.max(maxVal, monthly[m].income, monthly[m].expense);
-  });
+  keys.forEach(function(m){ maxVal = Math.max(maxVal, monthly[m].income, monthly[m].expense); });
   el.innerHTML = '<div class="mc-chart">' +
     keys.map(function(m){
       return '<div class="mc-col"><div class="mc-bars">' +
@@ -822,6 +1249,7 @@ function renderMonthlyChart(){
     '</div><div class="mc-legend"><span><i class="mc-dot income"></i>收入</span><span><i class="mc-dot expense"></i>开销</span></div>';
 }
 
+/* ===== 年报 ===== */
 document.addEventListener('click', async function(e){
   let t = e.target;
   if (t && t.nodeType === 3) t = t.parentElement;
