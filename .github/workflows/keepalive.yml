@@ -1,0 +1,20 @@
+name: Supabase Keep Alive
+
+on:
+  schedule:
+    - cron: '0 3 */2 * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase cats table
+        run: |
+          curl -sS -w "\nHTTP %{http_code}\n" \
+            "https://narjqqxwicgnxfsvaiip.supabase.co/rest/v1/cats?select=id&limit=1" \
+            -H "apikey: sb_publishable_zFOa6YQP0y4DCfWTsm0ofA_nghWZfTd"
+      - name: Ping Supabase auth health
+        run: |
+          curl -sS "https://narjqqxwicgnxfsvaiip.supabase.co/auth/v1/health" \
+            -H "apikey: sb_publishable_zFOa6YQP0y4DCfWTsm0ofA_nghWZfTd" || true
